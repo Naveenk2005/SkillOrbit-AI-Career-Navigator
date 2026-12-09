@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkillOrbit — AI Career Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070914;--p:rgba(255,255,255,.05);--b:rgba(255,255,255,.1);--t:#eef0ff;--m:#9aa3c7;--c:#22d3ee;--v:#a78bfa;--pu:#7c3aed;--g:linear-gradient(120deg,#7c3aed,#a78bfa 50%,#22d3ee)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(800px 500px at 90% -5%,#2a1a6e55,transparent),radial-gradient(700px 500px at -5% 40%,#0e6b8044,transparent),var(--bg);color:var(--t);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.brand{font-family:'Space Grotesk',Inter,sans-serif;margin:0;letter-spacing:-.02em}
+#glow{position:fixed;width:380px;height:380px;border-radius:50%;background:radial-gradient(#7c3aed33,transparent 65%);pointer-events:none;transform:translate(-50%,-50%);z-index:0;left:50%;top:30%}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 22px;backdrop-filter:blur(18px);background:#070914aa;border-bottom:1px solid var(--b)}
+.brand{font-size:21px;font-weight:700}.brand span{background:var(--g);-webkit-background-clip:text;color:transparent}
+#tabs{display:flex;gap:4px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+#tabs button{background:none;border:0;color:var(--m);padding:8px 14px;border-radius:99px;cursor:pointer;font:500 14px Inter;white-space:nowrap;transition:.25s}
+#tabs button:hover{color:var(--t)}#tabs button.on{background:var(--p);color:var(--t);box-shadow:inset 0 0 0 1px var(--b)}
+main{position:relative;z-index:1;max-width:1180px;margin:auto;padding:26px 22px 80px}
+.view{display:none}.view.on{display:block;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.btn,.ghost{border:0;border-radius:12px;padding:10px 16px;font:600 14px Inter;cursor:pointer;transition:.25s;color:#fff}
+.btn{background:var(--g);box-shadow:0 8px 24px #7c3aed44}.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #22d3ee44}
+.ghost{background:var(--p);border:1px solid var(--b);color:var(--t)}.ghost:hover{border-color:var(--c);color:var(--c)}
+.sm{padding:7px 12px;font-size:13px}.danger:hover{border-color:#f87171;color:#f87171}
+.card{background:var(--p);border:1px solid var(--b);border-radius:20px;padding:20px;backdrop-filter:blur(14px);transition:.3s}
+.card:hover{border-color:#a78bfa66;transform:translateY(-3px)}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.1fr .9fr}.g3{grid-template-columns:repeat(3,1fr)}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.05}.hero h1 em{font-style:normal;background:var(--g);-webkit-background-clip:text;color:transparent}
+.m{color:var(--m)}.big{font:700 34px 'Space Grotesk'}.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--m)}
+.bar{height:8px;border-radius:9px;background:#ffffff14;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.tb{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+input,select{background:#0d1126;border:1px solid var(--b);color:var(--t);padding:10px 12px;border-radius:12px;font:inherit;width:100%}
+.tb input,.tb select{width:auto;flex:1;min-width:140px}input:focus,select:focus{outline:2px solid var(--v);border-color:transparent}
+input[type=range]{padding:0;accent-color:#22d3ee;height:6px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tag{font-size:11px;padding:3px 10px;border-radius:99px;background:#a78bfa22;color:var(--v)}
+.sk,.tk{display:grid;gap:8px}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--b);background:none;color:#000;cursor:pointer;flex:none;transition:.2s;font-weight:800;line-height:1}
+.chk.on{background:var(--c);border-color:var(--c)}.done{text-decoration:line-through;opacity:.5}
+.goal{cursor:pointer;text-align:left;color:var(--t);font:inherit}.goal.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 30px #22d3ee22}
+.ach{text-align:center;opacity:.35;filter:grayscale(1)}.ach.on{opacity:1;filter:none;border-color:#22d3ee66}.ach b{font-size:30px;display:block}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--m)}.bars i{display:block;border-radius:8px 8px 3px 3px;background:var(--g);margin-bottom:4px;transition:height .8s;min-height:3px}
+dialog{background:#10142b;color:var(--t);border:1px solid var(--b);border-radius:20px;padding:24px;width:min(420px,92vw)}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+dialog label{display:block;margin:10px 0;font-size:13px;color:var(--m)}dialog label input,dialog label select{margin-top:5px}
+dialog .row{margin-top:18px;justify-content:flex-end}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,90px);background:#10142b;border:1px solid var(--c);padding:11px 18px;border-radius:14px;z-index:50;transition:.35s;opacity:0}#toast.on{transform:translate(-50%,0);opacity:1}
+.demo{font-size:12px;color:#fbbf24;border:1px dashed #fbbf2466;padding:6px 10px;border-radius:10px}
+@media(max-width:860px){.g4{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}.nav .btn{display:none}}
+@media(max-width:480px){.g4{grid-template-columns:1fr}.nav{padding:10px 12px}}
+</style></head><body>
+<div id="glow"></div>
+<header class="nav"><div class="brand">Skill<span>Orbit</span></div>
+<nav id="tabs"><button data-a="tab" data-v="dash" class="on">Dashboard</button><button data-a="tab" data-v="skills">Skills</button><button data-a="tab" data-v="plan">Roadmap &amp; Tasks</button><button data-a="tab" data-v="me">Profile &amp; Awards</button></nav>
+<button class="btn sm" data-a="exp">Export report</button></header>
+<main><section id="v-dash" class="view on"></section><section id="v-skills" class="view"></section><section id="v-plan" class="view"></section><section id="v-me" class="view"></section></main>
+<dialog id="dlg"></dialog><div id="toast"></div><input type="file" id="imp" accept=".json" hidden>
+<script>
+const $=s=>document.querySelector(s),K='skillorbit.v1',uid=()=>Math.random().toString(36).slice(2,9),
+esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+day=(o=0)=>new Date(Date.now()-o*864e5).toISOString().slice(0,10);
+const GOALS={
+fe:{n:'Frontend Engineer',i:'🖥️',s:['HTML & CSS','JavaScript','React','Accessibility','Testing'],r:['Master semantic HTML & modern CSS','Build 3 vanilla JavaScript projects','Learn React and state management','Add testing and accessibility audits','Ship a portfolio and start applying']},
+ds:{n:'Data Scientist',i:'📊',s:['Python','Statistics','SQL','Machine Learning','Data Viz'],r:['Python and pandas fundamentals','Statistics and probability core','SQL for analysis','Train and evaluate ML models','Publish an end-to-end case study']},
+ux:{n:'UX Designer',i:'🎨',s:['User Research','Wireframing','Figma','Prototyping','Visual Design'],r:['Learn research and interview methods','Wireframe three product flows','Master Figma components','Run usability tests','Publish two case studies']},
+pm:{n:'Product Manager',i:'🧭',s:['Roadmapping','Analytics','Communication','Strategy','Agile'],r:['Learn discovery and prioritisation','Write a PRD and roadmap','Analyse product metrics','Practise stakeholder storytelling','Lead a side project launch']}};
+const seed=()=>({profile:{name:'Alex Morgan',role:'Aspiring Frontend Engineer',bio:'Career switcher from operations, learning in public and building small projects every week.',hours:6},goal:'fe',
+skills:[['HTML & CSS','Technical',82],['JavaScript','Technical',64],['React','Technical',38],['Figma','Design',55],['Communication','Soft',76],['Git','Tools',70]].map(a=>({id:uid(),name:a[0],cat:a[1],level:a[2]})),
+tasks:[['Finish JS closures course','JavaScript',3,1],['Build a weather dashboard','JavaScript',5,0],['Read the React docs: hooks','React',8,0],['Audit portfolio contrast','HTML & CSS',2,1],['Mock interview with a peer','Communication',10,0]].map(a=>({id:uid(),title:a[0],skill:a[1],due:day(-a[2]),done:!!a[3]})),
+road:{fe:[true,true,false,false,false]},log:{[day(1)]:2,[day(2)]:1,[day(3)]:3,[day(5)]:2}});
+let S;try{S=JSON.parse(localStorage[K])}catch{}S=S||seed();
+let ui={q:'',cat:'All',sort:'level',tf:'all'};
+const save=()=>{try{localStorage[K]=JSON.stringify(S)}catch{}},bump=()=>{S.log[day()]=(S.log[day()]||0)+1},
+toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('on'),2200)},
+avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0,G=()=>GOALS[S.goal],
+lv=n=>(S.skills.find(s=>s.name.toLowerCase()==n.toLowerCase())||{level:0}).level,
+ready=()=>avg(G().s.map(lv)),roadPct=()=>Math.round(100*(S.road[S.goal]||[]).filter(Boolean).length/G().r.length),
+dl=(n,t,y)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:y}));a.download=n;a.click()};
+function form(t,f,v,cb){const d=$('#dlg');d.innerHTML=`<form method="dialog"><h3>${t}</h3>${f.map(x=>`<label>${x.l}${x.t=='select'?`<select name="${x.k}">${x.o.map(o=>`<option ${o==v[x.k]?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input name="${x.k}" type="${x.t||'text'}" value="${esc(v[x.k])}" ${x.a||'required'}>`}</label>`).join('')}<div class="row"><button class="ghost" value="x" formnovalidate>Cancel</button><button class="btn" value="ok">Save</button></div></form>`;d.showModal();d.querySelector('form').onsubmit=e=>{if(e.submitter.value=='ok')cb(Object.fromEntries(new FormData(e.target)))}}
+const CATS=['Technical','Design','Soft','Tools'],ACH=[['🚀','Liftoff','Add your first skill',()=>S.skills.length>=1],['🧩','Collector','Track 6 skills',()=>S.skills.length>=6],['🔥','Specialist','Reach 90% in a skill',()=>S.skills.some(s=>s.level>=90)],['✅','Task Slayer','Complete 5 tasks',()=>S.tasks.filter(t=>t.done).length>=5],['🗺️','Halfway','50% of your roadmap',()=>roadPct()>=50],['🎯','Goal Ready','80% career readiness',()=>ready()>=80],['🪪','Profile Pro','Complete your profile',()=>S.profile.name&&S.profile.role&&S.profile.bio.length>20]];
+function render(){
+const g=G(),rd=ready(),done=S.tasks.filter(t=>t.done).length,pct=S.tasks.length?Math.round(100*done/S.tasks.length):0,C=2*Math.PI*52,
+days=[6,5,4,3,2,1,0].map(o=>[new Date(Date.now()-o*864e5).toLocaleDateString('en',{weekday:'short'}),S.log[day(o)]||0]),mx=Math.max(3,...days.map(d=>d[1])),
+cats=CATS.map(c=>[c,avg(S.skills.filter(s=>s.cat==c).map(s=>s.level))]),ac=ACH.filter(a=>a[3]()).length,
+nx=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due>b.due?1:-1).slice(0,4);
+$('#v-dash').innerHTML=`<div class="hero"><div><div class="lbl">Welcome back, ${esc(S.profile.name.split(' ')[0])}</div><h1>You're <em>${rd}%</em> ready to become a ${g.n}.</h1></div><div class="row"><button class="ghost" data-a="tab" data-v="plan">Open roadmap</button><button class="btn" data-a="exp">Download report</button></div></div>
+<div class="grid g4"><div class="card"><div class="lbl">Skills tracked</div><div class="big">${S.skills.length}</div><div class="m">avg level ${avg(S.skills.map(s=>s.level))}%</div></div><div class="card"><div class="lbl">Tasks done</div><div class="big">${done}/${S.tasks.length}</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="card"><div class="lbl">Roadmap</div><div class="big">${roadPct()}%</div><div class="bar"><i style="width:${roadPct()}%"></i></div></div><div class="card"><div class="lbl">Achievements</div><div class="big">${ac}/${ACH.length}</div><div class="m">${ACH.length-ac} to unlock</div></div></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><div class="row"><h3>Career readiness · ${g.i} ${g.n}</h3><button class="ghost sm" data-a="tab" data-v="plan">Change goal</button></div><div class="row" style="margin-top:14px;gap:24px;flex-wrap:wrap"><svg width="140" height="140" viewBox="0 0 120 120"><defs><linearGradient id="gr"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff14" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="url(#gr)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-rd/100)}" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/><text x="60" y="68" text-anchor="middle" fill="#fff" font-size="26" font-family="Space Grotesk" font-weight="700">${rd}%</text></svg><div style="flex:1;min-width:200px;display:grid;gap:10px">${g.s.map(n=>`<div><div class="row"><span>${n}</span><span class="m">${lv(n)}%</span></div><div class="bar"><i style="width:${lv(n)}%"></i></div></div>`).join('')}</div></div></div>
+<div class="card"><h3>Up next</h3><div class="tk" style="margin-top:12px">${nx.map(t=>`<div class="row"><span>${esc(t.title)}</span><span class="tag">${t.due.slice(5)}</span></div>`).join('')||'<span class="m">All caught up 🎉</span>'}</div></div></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><h3>Weekly activity</h3><div class="bars" style="margin-top:14px">${days.map(d=>`<div><i style="height:${d[1]/mx*100}px"></i>${d[0]}</div>`).join('')}</div></div>
+<div class="card"><h3>Average level by category</h3><div class="bars" style="margin-top:14px">${cats.map(d=>`<div><i style="height:${d[1]*1.1}px"></i>${d[0]} ${d[1]}%</div>`).join('')}</div></div></div>`;
+let ks=S.skills.filter(s=>(ui.cat=='All'||s.cat==ui.cat)&&s.name.toLowerCase().includes(ui.q.toLowerCase())).sort((a,b)=>ui.sort=='name'?a.name.localeCompare(b.name):b.level-a.level);
+$('#v-skills').innerHTML=`<div class="hero"><div><div class="lbl">Skill library</div><h1>Shape your <em>skill profile</em></h1></div><button class="btn" data-a="addSkill">+ Add skill</button></div>
+<div class="tb"><input id="q" placeholder="Search skills…" value="${esc(ui.q)}"><select id="fc">${['All',...CATS].map(c=>`<option ${c==ui.cat?'selected':''}>${c}</option>`).join('')}</select><select id="fs"><option value="level" ${ui.sort=='level'?'selected':''}>Sort: level</option><option value="name" ${ui.sort=='name'?'selected':''}>Sort: name</option></select></div>
+<div class="grid g3">${ks.map(s=>`<div class="card sk"><div class="row"><b>${esc(s.name)}</b><span class="tag">${s.cat}</span></div><div class="row"><input type="range" min="0" max="100" value="${s.level}" data-id="${s.id}"><b style="min-width:44px;text-align:right" id="l${s.id}">${s.level}%</b></div><div class="row"><span class="m">${s.level<34?'Beginner':s.level<67?'Intermediate':s.level<90?'Advanced':'Expert'}</span><span><button class="ghost sm" data-a="editSkill" data-id="${s.id}">Edit</button> <button class="ghost sm danger" data-a="delSkill" data-id="${s.id}">Delete</button></span></div></div>`).join('')||'<div class="card m">No skills match. Try another filter or add one.</div>'}</div>`;
+const tl=S.tasks.filter(t=>ui.tf=='all'||(ui.tf=='done')==t.done),R=S.road[S.goal]||[];
+$('#v-plan').innerHTML=`<div class="hero"><div><div class="lbl">Career goal</div><h1>Your <em>learning roadmap</em></h1></div><span class="demo">Demo: roadmaps are template-based, not live AI</span></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${Object.entries(GOALS).map(([k,o])=>`<button class="card goal ${k==S.goal?'on':''}" data-a="goal" data-id="${k}"><div style="font-size:26px">${o.i}</div><b>${o.n}</b><div class="m">${o.s.slice(0,3).join(' · ')}</div></button>`).join('')}</div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><div class="row"><h3>${g.n} path</h3><b>${roadPct()}%</b></div><div class="bar" style="margin:10px 0 14px"><i style="width:${roadPct()}%"></i></div><div class="tk">${g.r.map((r,i)=>`<div class="row" style="justify-content:flex-start"><button class="chk ${R[i]?'on':''}" data-a="road" data-id="${i}">${R[i]?'✓':''}</button><span class="${R[i]?'done':''}">${i+1}. ${r}</span></div>`).join('')}</div>
+<h3 style="margin-top:22px">Skill gaps</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${g.s.filter(n=>!S.skills.some(s=>s.name.toLowerCase()==n.toLowerCase())).map(n=>`<button class="ghost sm" data-a="gap" data-id="${esc(n)}">+ ${esc(n)}</button>`).join('')||'<span class="m">No gaps — every goal skill is tracked.</span>'}</div></div>
+<div class="card"><div class="row"><h3>Tasks</h3><button class="btn sm" data-a="addTask">+ Task</button></div><div class="tb" style="margin-top:12px">${['all','open','done'].map(f=>`<button class="ghost sm ${ui.tf==f?'goal on':''}" data-a="tf" data-id="${f}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div><div class="tk">${tl.map(t=>`<div class="row"><button class="chk ${t.done?'on':''}" data-a="togTask" data-id="${t.id}">${t.done?'✓':''}</button><div style="flex:1"><div class="${t.done?'done':''}">${esc(t.title)}</div><span class="m" style="font-size:12px">${esc(t.skill)} · due ${t.due}</span></div><button class="ghost sm" data-a="editTask" data-id="${t.id}">Edit</button><button class="ghost sm danger" data-a="delTask" data-id="${t.id}">✕</button></div>`).join('')||'<span class="m">Nothing here.</span>'}</div></div></div>`;
+const P=S.profile;
+$('#v-me').innerHTML=`<div class="hero"><div><div class="lbl">Profile</div><h1>Your <em>orbit</em></h1></div></div>
+<div class="grid g2"><div class="card"><h3>Edit profile</h3><label class="lbl">Name</label><input data-p="name" value="${esc(P.name)}"><label class="lbl">Target role / headline</label><input data-p="role" value="${esc(P.role)}"><label class="lbl">Bio</label><input data-p="bio" value="${esc(P.bio)}"><label class="lbl">Weekly learning hours</label><input data-p="hours" type="number" min="1" max="60" value="${P.hours}"><p class="m">Changes save automatically to this browser.</p></div>
+<div class="card"><h3>Data &amp; reports</h3><p class="m">Everything is stored in your browser's localStorage. Export or restore it anytime.</p><div style="display:grid;gap:10px"><button class="btn" data-a="exp">Download progress report (.md)</button><button class="ghost" data-a="expj">Backup data (.json)</button><button class="ghost" data-a="impj">Import backup</button><button class="ghost danger" data-a="reset">Reset demo data</button></div></div></div>
+<h3 style="margin:26px 0 12px">Achievements &amp; milestones</h3><div class="grid g4">${ACH.map(a=>`<div class="card ach ${a[3]()?'on':''}"><b>${a[0]}</b>${a[1]}<div class="m" style="font-size:12px">${a[2]}</div></div>`).join('')}</div>`;
+}
+const act={
+tab(e){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id=='v-'+e.dataset.v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==e.dataset.v));scrollTo({top:0,behavior:'smooth'})},
+addSkill(){form('Add skill',[{k:'name',l:'Skill name'},{k:'cat',l:'Category',t:'select',o:CATS},{k:'level',l:'Current level (0-100)',t:'number',a:'min=0 max=100 required'}],{level:20},v=>{S.skills.push({id:uid(),name:v.name.trim(),cat:v.cat,level:+v.level});bump();save();render();toast('Skill added')})},
+editSkill(e){const s=S.skills.find(x=>x.id==e.dataset.id);form('Edit skill',[{k:'name',l:'Skill name'},{k:'cat',l:'Category',t:'select',o:CATS},{k:'level',l:'Level (0-100)',t:'number',a:'min=0 max=100 required'}],s,v=>{Object.assign(s,{name:v.name.trim(),cat:v.cat,level:+v.level});save();render();toast('Skill updated')})},
+delSkill(e){S.skills=S.skills.filter(x=>x.id!=e.dataset.id);save();render();toast('Skill deleted')},
+goal(e){S.goal=e.dataset.id;save();render();toast('Goal set: '+G().n)},
+road(e){const r=S.road[S.goal]=S.road[S.goal]||[];r[e.dataset.id]=!r[e.dataset.id];if(r[e.dataset.id])bump();save();render()},
+gap(e){S.skills.push({id:uid(),name:e.dataset.id,cat:'Technical',level:10});save();render();toast(e.dataset.id+' added at 10%')},
+tf(e){ui.tf=e.dataset.id;render()},
+togTask(e){const t=S.tasks.find(x=>x.id==e.dataset.id);t.done=!t.done;if(t.done)bump();save();render()},
+delTask(e){S.tasks=S.tasks.filter(x=>x.id!=e.dataset.id);save();render()},
+addTask(){taskForm('New task',{skill:'General',due:day(-3)},v=>{S.tasks.push({id:uid(),done:false,...v});save();render();toast('Task added')})},
+editTask(e){const t=S.tasks.find(x=>x.id==e.dataset.id);taskForm('Edit task',t,v=>{Object.assign(t,v);save();render()})},
+exp(){const g=G(),R=S.road[S.goal]||[];dl('skillorbit-report.md',`# SkillOrbit Progress Report\n_${new Date().toDateString()}_\n\n**${S.profile.name}** — ${S.profile.role}\n\nGoal: **${g.n}** · Readiness **${ready()}%** · Roadmap **${roadPct()}%**\n\n## Skills\n${S.skills.map(s=>`- ${s.name} (${s.cat}): ${s.level}%`).join('\n')}\n\n## Roadmap\n${g.r.map((r,i)=>`- [${R[i]?'x':' '}] ${r}`).join('\n')}\n\n## Tasks\n${S.tasks.map(t=>`- [${t.done?'x':' '}] ${t.title} (${t.skill}, due ${t.due})`).join('\n')}\n\n## Achievements\n${ACH.map(a=>`- ${a[3]()?'🏆':'🔒'} ${a[1]}: ${a[2]}`).join('\n')}\n`,'text/markdown');toast('Report downloaded')},
+expj(){dl('skillorbit-backup.json',JSON.stringify(S,null,2),'application/json')},
+impj(){$('#imp').click()},
+reset(){S=seed();save();render();toast('Demo data restored')}};
+function taskForm(t,v,cb){form(t,[{k:'title',l:'Task'},{k:'skill',l:'Related skill',t:'select',o:['General',...S.skills.map(s=>s.name)]},{k:'due',l:'Due date',t:'date'}],v,cb)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){ui.q=t.value;const p=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}
+else if(t.type=='range'){$('#l'+t.dataset.id).textContent=t.value+'%'}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='fc'){ui.cat=t.value;render()}else if(t.id=='fs'){ui.sort=t.value;render()}
+else if(t.type=='range'){const s=S.skills.find(x=>x.id==t.dataset.id);s.level=+t.value;bump();save();render()}
+else if(t.dataset.p){S.profile[t.dataset.p]=t.type=='number'?+t.value:t.value;save();toast('Profile saved')}
+else if(t.id=='imp'){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.skills||!d.tasks)throw 0;S=d;save();render();toast('Backup imported')}catch{toast('That file is not a SkillOrbit backup')}};r.readAsText(t.files[0])}});
+addEventListener('pointermove',e=>{const g=$('#glow');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px'});
+render();
+</script></body></html>
